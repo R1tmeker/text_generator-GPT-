@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Генератор текста</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' x2='100%25' y1='0%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2361f4c5'/%3E%3Cstop offset='100%25' stop-color='%2319b1ff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='%2305030a'/%3E%3Cpath d='M9 22c4.5-6 4.5-11 0-17h3c4 6 4 11 0 17zm11-6c2-3 2-6 0-9h3c2 3 2 6 0 9z' fill='url(%23g)'/%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div id="auth-modal" class="modal visible">
+        <div class="auth-shell">
+            <section class="auth-panel auth-hero">
+                <p class="pill">Neuro Studio</p>
+                <h1>Верните магию текста</h1>
+                <p class="muted">Создавайте поэзию, код и рассказы с потоковой генерацией. Аккаунт сохраняет ваши чаты, настройки и темы.</p>
+                <ul class="auth-highlights">
+                    <li>
+                        <strong>∞</strong>
+                        <span>Истории без ограничений</span>
+                    </li>
+                    <li>
+                        <strong>512K</strong>
+                        <span>Символов контекста</span>
+                    </li>
+                    <li>
+                        <strong>Live</strong>
+                        <span>Ответы в реальном времени</span>
+                    </li>
+                </ul>
+            </section>
+            <section class="auth-panel auth-forms">
+                <p id="auth-feedback" class="auth-feedback" hidden></p>
+                <div class="form-grid">
+                    <form id="login-form" class="auth-card">
+                        <header>
+                            <p class="pill">Уже с нами?</p>
+                            <h3>Войти</h3>
+                            <span class="muted">Синхронизируйте сохранённые диалоги и продолжайте с того места, где остановились.</span>
+                        </header>
+                        <label>Имя пользователя или email</label>
+                        <input type="text" id="login-name" autocomplete="username" placeholder="you@example.com">
+                        <label>Пароль</label>
+                        <input type="password" id="login-pass" autocomplete="current-password" placeholder="••••••••">
+                        <button type="button" id="login-btn" class="accent">Войти</button>
+                    </form>
+
+                    <form id="register-form" class="auth-card secondary">
+                        <header>
+                            <p class="pill">Новичок?</p>
+                            <h3>Создать аккаунт</h3>
+                            <span class="muted">Всего пара полей — и ваши творения всегда под рукой.</span>
+                        </header>
+                        <label>Имя пользователя</label>
+                        <input type="text" id="reg-name" autocomplete="off" placeholder="Например, Сияющий Автор">
+                        <label>Email</label>
+                        <input type="email" id="reg-mail" autocomplete="off" placeholder="you@example.com">
+                        <label>Пароль</label>
+                        <input type="password" id="reg-pass" autocomplete="new-password" placeholder="Минимум 4 символа">
+                        <button type="button" id="register-btn" class="accent">Продолжить</button>
+                    </form>
+                </div>
+                <div class="guest-card">
+                    <div>
+                        <h4>Просто попробовать?</h4>
+                        <p>Гостевой режим не сохраняет историю, но даёт полный доступ к генерации.</p>
+                    </div>
+                    <button type="button" id="guest-btn" class="ghost">Продолжить как гость</button>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-top">
+                <button id="btn-new-chat" class="solid">Новый чат</button>
+                <button id="btn-new-folder" class="ghost">Новая папка</button>
+            </div>
+            <div class="sidebar-scroll">
+                <section>
+                    <div class="section-head">
+                        <span>Папки</span>
+                        <button id="btn-folders-collapse" data-collapsed="false">Свернуть</button>
+                    </div>
+                    <div id="folder-list" class="folder-list"></div>
+                </section>
+                <section>
+                    <div class="section-head">
+                        <span>Все диалоги</span>
+                        <button id="btn-clear-all">Очистить</button>
+                    </div>
+                    <div id="chat-list" class="chat-list"></div>
+                </section>
+            </div>
+            <div class="sidebar-footer">
+                <button id="user-toggle" class="user-chip">
+                    <span id="user-avatar">?</span>
+                    <div>
+                        <strong id="user-name">Гость</strong>
+                        <small id="user-email">без аккаунта</small>
+                    </div>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                </button>
+                <div id="user-menu" class="popover" hidden>
+                    <button data-action="settings">Настройки модели</button>
+                    <button data-action="logout">Выйти</button>
+                </div>
+            </div>
+        </aside>
+
+        <main class="stage">
+            <header class="stage-head">
+                <div class="title-block">
+                    <button class="icon-btn" id="mobile-toggle">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                    </button>
+                    <div>
+                        <p class="pill" id="chat-status">Готов</p>
+                        <h2 id="chat-title">Новый чат</h2>
+                    </div>
+                </div>
+                <div class="head-actions">
+                    <button class="icon-btn" id="rename-btn" title="Переименовать">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 21h4l11-11a2.828 2.828 0 0 0-4-4L4 17v4z" stroke="currentColor" stroke-width="2"/></svg>
+                    </button>
+                    <button class="icon-btn" id="delete-btn" title="Удалить чат">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 6h18M19 6v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" stroke="currentColor" stroke-width="2"/></svg>
+                    </button>
+                </div>
+            </header>
+
+            <section id="message-feed" class="messages">
+                <div class="empty-state">
+                    <span>✨</span>
+                    <h3>Создайте историю, стих или код</h3>
+                    <p>Введите подсказку и получите потоковый ответ модели.</p>
+                </div>
+            </section>
+
+            <section class="composer">
+                <div id="attachment-zone" class="attachments hidden"></div>
+                <div class="composer-row">
+                    <button id="attach-btn" class="icon-btn">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M21 11.5l-8.5 8.5a5 5 0 1 1-7.07-7.07l9-9a3 3 0 0 1 4.24 4.24l-9 9a1 1 0 1 1-1.41-1.41l8.3-8.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                    </button>
+                    <textarea id="prompt-input" rows="1" placeholder="Напишите сообщение..." autocomplete="off"></textarea>
+                    <button id="send-btn" class="accent icon-btn">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M5 12l14-7-4 14-3-4-4-3z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+                    </button>
+                </div>
+                <footer>
+                    <small>Enter — отправка · Shift+Enter — новая строка</small>
+                </footer>
+                <input type="file" id="file-input" class="hidden" multiple>
+            </section>
+        </main>
+    </div>
+
+    <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+    <div id="modal-shell" class="modal" hidden>
+        <div class="modal-card" id="dynamic-modal"></div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/socket.io.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+</body>
+</html>

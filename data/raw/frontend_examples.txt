@@ -1,0 +1,204 @@
+<!-- ===== HTML + CSS + REACT + FRONTEND EXAMPLES ===== -->
+
+<!-- Semantic HTML layout -->
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <nav class="navbar">
+      <a class="logo" href="/">MyApp</a>
+      <ul class="nav-links">
+        <li><a href="/features">Фичи</a></li>
+        <li><a href="/pricing">Цены</a></li>
+        <li><a href="/docs">Документация</a></li>
+      </ul>
+      <button class="btn btn-primary" id="signup">Регистрация</button>
+    </nav>
+  </header>
+  <main>
+    <section class="hero">
+      <h1>Ускорьте разработку</h1>
+      <p>Платформа для современных команд: компоненты, API, интеграции.</p>
+      <div class="actions">
+        <button class="btn btn-primary">Начать</button>
+        <button class="btn btn-secondary">Документация</button>
+      </div>
+    </section>
+    <section class="features-grid">
+      <article class="feature-card">
+        <h3>Подключаемость</h3>
+        <p>Webhooks, GraphQL, streaming endpoints.</p>
+      </article>
+      <article class="feature-card">
+        <h3>Безопасность</h3>
+        <p>RBAC, audit log, MFA, encryption at rest.</p>
+      </article>
+      <article class="feature-card">
+        <h3>Надёжность</h3>
+        <p>Авто масштабирование, SLA, мониторинг.</p>
+      </article>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <small>© 2025 MyApp Inc.</small>
+  </footer>
+</body>
+</html>
+
+/* ===== Modern CSS / Tailwind-like utility classes (sample) ===== */
+:root {
+  --color-bg: #0f1115;
+  --color-surface: #1c2128;
+  --color-primary: #3b82f6;
+  --color-accent: #10b981;
+  --color-text: #e5e7eb;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 16px;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,.25);
+  --shadow-md: 0 4px 12px rgba(0,0,0,.3);
+  --shadow-lg: 0 10px 32px rgba(0,0,0,.4);
+}
+body { font-family: system-ui, Roboto, sans-serif; background: var(--color-bg); color: var(--color-text); margin:0; }
+.hero { padding: 64px 32px; text-align:center; }
+.hero h1 { font-size: 48px; margin: 0 0 16px; background: linear-gradient(90deg,#3b82f6,#10b981); -webkit-background-clip:text; color:transparent; }
+.btn { cursor:pointer; font-size:15px; padding:10px 20px; border-radius:var(--radius-sm); border:1px solid transparent; transition:.2s; }
+.btn-primary { background:var(--color-primary); color:#fff; }
+.btn-primary:hover { background:#2563eb; }
+.btn-secondary { background:var(--color-surface); color:#fff; border-color:#374151; }
+.btn-secondary:hover { background:#252b33; }
+.feature-card { background:var(--color-surface); padding:24px; border-radius:var(--radius-md); box-shadow: var(--shadow-sm); transition:.25s; }
+.feature-card:hover { box-shadow: var(--shadow-md); transform:translateY(-4px); }
+.features-grid { display:grid; grid-template-columns: repeat(auto-fit,minmax(240px,1fr)); gap:24px; padding:32px; }
+.navbar { display:flex; align-items:center; justify-content:space-between; padding:16px 32px; }
+.nav-links { list-style:none; display:flex; gap:24px; margin:0; padding:0; }
+.logo { font-weight:700; letter-spacing:.5px; color:#fff; text-decoration:none; }
+
+/* Responsive */
+@media (max-width: 720px) { .hero h1 { font-size:36px; } .nav-links { display:none; } }
+
+/* ===== React Components (TypeScript) ===== */
+import React, { useState, useEffect } from 'react';
+
+interface User { id: string; name: string; email: string; avatar?: string; role?: 'admin' | 'member'; }
+
+export const Avatar: React.FC<{ user: User; size?: number }> = ({ user, size = 40 }) => {
+  return (
+    <div style={{ width: size, height: size, borderRadius: '50%', background:'#1c2128', display:'flex', alignItems:'center', justifyContent:'center', fontSize: size/2 }}>
+      {user.name.charAt(0).toUpperCase()}
+    </div>
+  );
+};
+
+export const Button: React.FC<React.ButtonHTMLAttributes<HTMLButtonElement>> = ({ children, className='', ...rest }) => {
+  return (
+    <button className={`btn btn-primary ${className}`} {...rest}>{children}</button>
+  );
+};
+
+export function useFetch<T = any>(url: string, opts?: RequestInit) {
+  const [data, setData] = useState<T | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  useEffect(() => {
+    let mounted = true;
+    async function run() {
+      try {
+        const res = await fetch(url, opts);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        if (mounted) setData(json);
+      } catch (err: any) {
+        setError(err.message);
+      } finally { setLoading(false); }
+    }
+    run();
+    return () => { mounted = false; };
+  }, [url]);
+  return { data, error, loading };
+}
+
+export const Dashboard: React.FC = () => {
+  const { data, loading, error } = useFetch<User[]>('/api/users');
+  const [filter, setFilter] = useState('');
+  const filtered = (data || []).filter(u => u.name.toLowerCase().includes(filter.toLowerCase()));
+  return (
+    <div className="dashboard">
+      <h1>Панель управления</h1>
+      <input placeholder="Фильтр" value={filter} onChange={e => setFilter(e.target.value)} />
+      {loading && <p>Loading...</p>}
+      {error && <p className="error">Error: {error}</p>}
+      <div className="users-grid">
+        {filtered.map(u => (
+          <div key={u.id} className="user-card">
+            <Avatar user={u} />
+            <div className="meta">
+              <strong>{u.name}</strong>
+              <span>{u.email}</span>
+            </div>
+            <Button onClick={() => alert(u.name)}>Ping</Button>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+/* ===== Advanced CSS (Grid + animation) ===== */
+.loader { width:64px; aspect-ratio:1; border-radius:50%; background:
+ radial-gradient(farthest-side,#3b82f6 92%,#0000) top/8px 8px no-repeat,
+ conic-gradient(#0000 30%,#3b82f6) ; -webkit-mask:radial-gradient(farthest-side,#0000 calc(100% - 8px),#000 0); animation:spin 1s infinite linear; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ===== GraphQL Schema ===== */
+# GraphQL schema example
+type User { id: ID! name: String! email: String! role: String createdAt: String }
+type Query { users: [User!] me: User }
+
+type Mutation { login(email: String!, password: String!): String register(name:String!, email:String!, password:String!): String }
+
+/* ===== Dockerfile ===== */
+# syntax=docker/dockerfile:1
+FROM node:20-alpine AS build
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --no-audit --no-fund
+COPY . .
+RUN npm run build
+
+FROM nginx:1.27-alpine
+COPY --from=build /app/dist /usr/share/nginx/html
+EXPOSE 80
+CMD ["nginx", "-g", "daemon off;"]
+
+/* ===== CI (GitHub Actions) ===== */
+# .github/workflows/ci.yml
+name: CI
+on: [push, pull_request]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci
+      - run: npm test --if-present
+      - run: npm run lint --if-present
+
+/* ===== Tailwind Utility Snippets ===== */
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 p-6">
+  <div class="p-4 rounded-lg shadow bg-gradient-to-br from-indigo-600 to-violet-600 text-white">CI/CD</div>
+  <div class="p-4 rounded-lg shadow bg-gradient-to-br from-green-600 to-emerald-600 text-white">Monitoring</div>
+  <div class="p-4 rounded-lg shadow bg-gradient-to-br from-pink-600 to-rose-600 text-white">Realtime</div>
+  <div class="p-4 rounded-lg shadow bg-gradient-to-br from-blue-600 to-cyan-600 text-white">Scaling</div>
+</div>
+
+<!-- End Frontend Examples -->

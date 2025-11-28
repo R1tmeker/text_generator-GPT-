@@ -1,0 +1,453 @@
+# ===== PYTHON PROGRAMMING EXAMPLES =====
+
+# Machine Learning - Neural Network
+import torch
+import torch.nn as nn
+import torch.optim as optim
+
+class NeuralNetwork(nn.Module):
+    def __init__(self, input_size, hidden_size, output_size):
+        super(NeuralNetwork, self).__init__()
+        self.fc1 = nn.Linear(input_size, hidden_size)
+        self.relu = nn.ReLU()
+        self.fc2 = nn.Linear(hidden_size, output_size)
+        self.dropout = nn.Dropout(0.2)
+    
+    def forward(self, x):
+        x = self.fc1(x)
+        x = self.relu(x)
+        x = self.dropout(x)
+        x = self.fc2(x)
+        return x
+
+# Training loop
+model = NeuralNetwork(784, 256, 10)
+criterion = nn.CrossEntropyLoss()
+optimizer = optim.Adam(model.parameters(), lr=0.001)
+
+for epoch in range(100):
+    for batch_idx, (data, target) in enumerate(train_loader):
+        optimizer.zero_grad()
+        output = model(data)
+        loss = criterion(output, target)
+        loss.backward()
+        optimizer.step()
+
+# ===== WEB SCRAPING =====
+
+import requests
+from bs4 import BeautifulSoup
+import pandas as pd
+
+def scrape_website(url):
+    """Scrapes data from a website and returns structured data"""
+    response = requests.get(url)
+    soup = BeautifulSoup(response.content, 'html.parser')
+    
+    articles = []
+    for article in soup.find_all('article'):
+        title = article.find('h2').text.strip()
+        content = article.find('p').text.strip()
+        date = article.find('time')['datetime']
+        
+        articles.append({
+            'title': title,
+            'content': content,
+            'date': date
+        })
+    
+    return pd.DataFrame(articles)
+
+# ===== DATA ANALYSIS =====
+
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestClassifier
+
+def analyze_dataset(df):
+    """Performs comprehensive data analysis"""
+    # Statistical summary
+    print(df.describe())
+    
+    # Missing values
+    missing = df.isnull().sum()
+    print(f"Missing values:\n{missing}")
+    
+    # Correlation matrix
+    correlation = df.corr()
+    plt.figure(figsize=(10, 8))
+    plt.imshow(correlation, cmap='coolwarm')
+    plt.colorbar()
+    plt.xticks(range(len(correlation)), correlation.columns, rotation=90)
+    plt.yticks(range(len(correlation)), correlation.columns)
+    plt.tight_layout()
+    plt.savefig('correlation_matrix.png')
+    
+    return correlation
+
+# ===== JAVASCRIPT EXAMPLES =====
+
+// Async/Await with API
+async function fetchUserData(userId) {
+    try {
+        const response = await fetch(`/api/users/${userId}`);
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        const data = await response.json();
+        return data;
+    } catch (error) {
+        console.error('Error fetching user:', error);
+        throw error;
+    }
+}
+
+// React Component with Hooks
+import React, { useState, useEffect } from 'react';
+
+function UserProfile({ userId }) {
+    const [user, setUser] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+    
+    useEffect(() => {
+        async function loadUser() {
+            try {
+                const userData = await fetchUserData(userId);
+                setUser(userData);
+            } catch (err) {
+                setError(err.message);
+            } finally {
+                setLoading(false);
+            }
+        }
+        
+        loadUser();
+    }, [userId]);
+    
+    if (loading) return <div>Loading...</div>;
+    if (error) return <div>Error: {error}</div>;
+    
+    return (
+        <div className="user-profile">
+            <h2>{user.name}</h2>
+            <p>{user.email}</p>
+            <img src={user.avatar} alt={user.name} />
+        </div>
+    );
+}
+
+// ===== NODE.JS EXPRESS SERVER =====
+
+const express = require('express');
+const mongoose = require('mongoose');
+const jwt = require('jsonwebtoken');
+const bcrypt = require('bcrypt');
+
+const app = express();
+app.use(express.json());
+
+// Database connection
+mongoose.connect('mongodb://localhost/myapp', {
+    useNewUrlParser: true,
+    useUnifiedTopology: true
+});
+
+// User model
+const UserSchema = new mongoose.Schema({
+    username: { type: String, required: true, unique: true },
+    email: { type: String, required: true, unique: true },
+    password: { type: String, required: true },
+    createdAt: { type: Date, default: Date.now }
+});
+
+const User = mongoose.model('User', UserSchema);
+
+// Authentication middleware
+function authenticateToken(req, res, next) {
+    const token = req.header('Authorization')?.split(' ')[1];
+    
+    if (!token) {
+        return res.status(401).json({ error: 'Access denied' });
+    }
+    
+    try {
+        const verified = jwt.verify(token, process.env.JWT_SECRET);
+        req.user = verified;
+        next();
+    } catch (err) {
+        res.status(400).json({ error: 'Invalid token' });
+    }
+}
+
+// Register endpoint
+app.post('/api/register', async (req, res) => {
+    try {
+        const { username, email, password } = req.body;
+        
+        // Hash password
+        const salt = await bcrypt.genSalt(10);
+        const hashedPassword = await bcrypt.hash(password, salt);
+        
+        // Create user
+        const user = new User({
+            username,
+            email,
+            password: hashedPassword
+        });
+        
+        await user.save();
+        
+        res.status(201).json({ message: 'User created successfully' });
+    } catch (err) {
+        res.status(400).json({ error: err.message });
+    }
+});
+
+// ===== SQL DATABASE QUERIES =====
+
+-- Complex JOIN with aggregation
+SELECT 
+    u.username,
+    u.email,
+    COUNT(DISTINCT o.order_id) as total_orders,
+    SUM(oi.quantity * oi.price) as total_spent,
+    AVG(oi.price) as avg_item_price,
+    MAX(o.order_date) as last_order_date
+FROM users u
+LEFT JOIN orders o ON u.user_id = o.user_id
+LEFT JOIN order_items oi ON o.order_id = oi.order_id
+WHERE o.order_date >= DATE_SUB(NOW(), INTERVAL 6 MONTH)
+GROUP BY u.user_id, u.username, u.email
+HAVING total_spent > 1000
+ORDER BY total_spent DESC
+LIMIT 100;
+
+-- Window functions for analytics
+WITH monthly_sales AS (
+    SELECT 
+        DATE_FORMAT(order_date, '%Y-%m') as month,
+        SUM(total_amount) as sales,
+        COUNT(*) as order_count
+    FROM orders
+    GROUP BY DATE_FORMAT(order_date, '%Y-%m')
+)
+SELECT 
+    month,
+    sales,
+    order_count,
+    LAG(sales) OVER (ORDER BY month) as prev_month_sales,
+    sales - LAG(sales) OVER (ORDER BY month) as sales_change,
+    ROUND(100.0 * (sales - LAG(sales) OVER (ORDER BY month)) / LAG(sales) OVER (ORDER BY month), 2) as growth_pct
+FROM monthly_sales
+ORDER BY month DESC;
+
+-- Recursive CTE for hierarchical data
+WITH RECURSIVE category_tree AS (
+    SELECT 
+        category_id,
+        parent_id,
+        category_name,
+        0 as level,
+        CAST(category_name AS CHAR(1000)) as path
+    FROM categories
+    WHERE parent_id IS NULL
+    
+    UNION ALL
+    
+    SELECT 
+        c.category_id,
+        c.parent_id,
+        c.category_name,
+        ct.level + 1,
+        CONCAT(ct.path, ' > ', c.category_name)
+    FROM categories c
+    INNER JOIN category_tree ct ON c.parent_id = ct.category_id
+)
+SELECT * FROM category_tree
+ORDER BY path;
+
+# ===== PYTHON DATA STRUCTURES & ALGORITHMS =====
+
+class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def binary_tree_traversal(root):
+    """Performs inorder, preorder, and postorder traversals"""
+    
+    def inorder(node, result):
+        if node:
+            inorder(node.left, result)
+            result.append(node.val)
+            inorder(node.right, result)
+    
+    def preorder(node, result):
+        if node:
+            result.append(node.val)
+            preorder(node.left, result)
+            preorder(node.right, result)
+    
+    def postorder(node, result):
+        if node:
+            postorder(node.left, result)
+            postorder(node.right, result)
+            result.append(node.val)
+    
+    inorder_result = []
+    preorder_result = []
+    postorder_result = []
+    
+    inorder(root, inorder_result)
+    preorder(root, preorder_result)
+    postorder(root, postorder_result)
+    
+    return {
+        'inorder': inorder_result,
+        'preorder': preorder_result,
+        'postorder': postorder_result
+    }
+
+# Dynamic Programming - Longest Common Subsequence
+def longest_common_subsequence(text1, text2):
+    """Finds the longest common subsequence between two strings"""
+    m, n = len(text1), len(text2)
+    dp = [[0] * (n + 1) for _ in range(m + 1)]
+    
+    for i in range(1, m + 1):
+        for j in range(1, n + 1):
+            if text1[i-1] == text2[j-1]:
+                dp[i][j] = dp[i-1][j-1] + 1
+            else:
+                dp[i][j] = max(dp[i-1][j], dp[i][j-1])
+    
+    # Reconstruct the LCS
+    lcs = []
+    i, j = m, n
+    while i > 0 and j > 0:
+        if text1[i-1] == text2[j-1]:
+            lcs.append(text1[i-1])
+            i -= 1
+            j -= 1
+        elif dp[i-1][j] > dp[i][j-1]:
+            i -= 1
+        else:
+            j -= 1
+    
+    return ''.join(reversed(lcs))
+
+# ===== ADVANCED PYTHON PATTERNS =====
+
+from abc import ABC, abstractmethod
+from typing import List, Optional
+from dataclasses import dataclass
+from enum import Enum
+
+class OrderStatus(Enum):
+    PENDING = "pending"
+    PROCESSING = "processing"
+    SHIPPED = "shipped"
+    DELIVERED = "delivered"
+    CANCELLED = "cancelled"
+
+@dataclass
+class Product:
+    id: int
+    name: str
+    price: float
+    stock: int
+
+class PaymentStrategy(ABC):
+    @abstractmethod
+    def process_payment(self, amount: float) -> bool:
+        pass
+
+class CreditCardPayment(PaymentStrategy):
+    def __init__(self, card_number: str, cvv: str):
+        self.card_number = card_number
+        self.cvv = cvv
+    
+    def process_payment(self, amount: float) -> bool:
+        # Process credit card payment
+        print(f"Processing ${amount} via credit card")
+        return True
+
+class Order:
+    def __init__(self, order_id: int, customer_id: int):
+        self.order_id = order_id
+        self.customer_id = customer_id
+        self.items: List[Product] = []
+        self.status = OrderStatus.PENDING
+        self.payment_strategy: Optional[PaymentStrategy] = None
+    
+    def add_item(self, product: Product, quantity: int):
+        if product.stock >= quantity:
+            self.items.append(product)
+            product.stock -= quantity
+        else:
+            raise ValueError(f"Insufficient stock for {product.name}")
+    
+    def calculate_total(self) -> float:
+        return sum(item.price for item in self.items)
+    
+    def set_payment_method(self, strategy: PaymentStrategy):
+        self.payment_strategy = strategy
+    
+    def complete_order(self) -> bool:
+        if not self.payment_strategy:
+            raise ValueError("Payment method not set")
+        
+        total = self.calculate_total()
+        if self.payment_strategy.process_payment(total):
+            self.status = OrderStatus.PROCESSING
+            return True
+        return False
+
+# ===== ASYNCHRONOUS PYTHON =====
+
+import asyncio
+import aiohttp
+from typing import List, Dict
+
+async def fetch_url(session: aiohttp.ClientSession, url: str) -> Dict:
+    """Fetches URL asynchronously"""
+    try:
+        async with session.get(url) as response:
+            return {
+                'url': url,
+                'status': response.status,
+                'data': await response.text()
+            }
+    except Exception as e:
+        return {
+            'url': url,
+            'error': str(e)
+        }
+
+async def fetch_multiple_urls(urls: List[str]) -> List[Dict]:
+    """Fetches multiple URLs concurrently"""
+    async with aiohttp.ClientSession() as session:
+        tasks = [fetch_url(session, url) for url in urls]
+        results = await asyncio.gather(*tasks)
+        return results
+
+async def main():
+    urls = [
+        'https://api.example.com/users',
+        'https://api.example.com/posts',
+        'https://api.example.com/comments'
+    ]
+    
+    results = await fetch_multiple_urls(urls)
+    
+    for result in results:
+        if 'error' in result:
+            print(f"Error fetching {result['url']}: {result['error']}")
+        else:
+            print(f"Successfully fetched {result['url']}")
+
+if __name__ == '__main__':
+    asyncio.run(main())

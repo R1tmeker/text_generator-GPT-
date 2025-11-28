@@ -1,0 +1,33 @@
+{
+  "5gb_mix": {
+    "description": "Комбинация художественного, технического и диалогового текста (~5 ГБ)",
+    "huggingface_datasets": [
+      "wikitext:train",
+      "openwebtext",
+      "bookcorpusopen",
+      "codeparrot/codeparrot-clean:train",
+      "tatsu-lab/alpaca"
+    ],
+    "oversample": [
+      "gpt4mini_writing_manual.txt:3",
+      "gpt4mini_reasoning_playbook.txt:2",
+      "gpt4mini_code_style_compendium.txt:2",
+      "gpt4mini_prompt_patterns.txt:2",
+      "gpt4mini_debugging_cases.txt:2",
+      "gpt4mini_russian_rules.txt:3",
+      "gpt4mini_code_examples.txt:2"
+    ],
+    "target_size_mb": 5120
+  },
+  "grandmaster_pro_max": {
+    "description": "Инструктивный русскоязычный датасет Vikhrmodels/GrandMaster-PRO-MAX (~266 МБ)",
+    "huggingface_datasets": [
+      "Vikhrmodels/GrandMaster-PRO-MAX"
+    ],
+    "oversample": [
+      "gpt4mini_russian_rules.txt:2",
+      "gpt4mini_code_examples.txt:2"
+    ],
+    "target_size_mb": 1024
+  }
+}

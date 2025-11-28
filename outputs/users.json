@@ -1,0 +1,30 @@
+{
+  "users": [
+    {
+      "id": "111",
+      "name": "11",
+      "email": "v1111.ru",
+      "password": {
+        "salt": "8PzSx3rUci7spsovrOWJXw==",
+        "hash": "/tfmLfS3WKtI7oW+kTVQYI4HnVr73TVwn5hLIZf/UjU="
+      },
+      "created_at": "2025-11-23T15:18:32.790934"
+    },
+    {
+      "id": "1",
+      "name": "Ri111tmeker",
+      "email": "vl11ad11u",
+      "password": {
+        "salt": "eZ03jpJd/p82F5O9mLYtBw==",
+        "hash": "ns9E0KgowKsF4e0xy2EidZ4mf1dC4Mje1k7DvL0EYqg="
+      },
+      "created_at": "2025-11-28T04:20:17.251789"
+    }
+  ],
+  "sessions": {
+    "59fbe85a15aee5b45e3fa4bd34af30054e8511b4105b176489b2a2ef8756dbc4": {
+      "user_id": "1111",
+      "issued_at": "2025-11-28T04:20:17.251789"
+    }
+  }
+}
